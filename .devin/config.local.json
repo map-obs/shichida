@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Exec(npx eslint)",
+      "Exec(npx prettier)",
+      "Exec(node)",
+      "Exec(mkdir)",
+      "Exec(mv)",
+      "Exec(rmdir)",
+      "Exec(rm)",
+      "Exec(true)"
+    ]
+  }
+}
