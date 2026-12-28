@@ -20,7 +20,7 @@ export const ForgotPasswordForm = () => {
 
   const form = useForm<ForgotPasswordFormValues>({
     resolver: zodResolver(forgotPasswordSchema),
-    defaultValues: { email: "karyankyaw02@gmail.com" },
+    defaultValues: { email: "" },
   })
 
   const onSubmit = (values: ForgotPasswordFormValues) => {

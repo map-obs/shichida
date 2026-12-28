@@ -1,6 +1,7 @@
 "use client"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { BASE_URL } from "@/api/client"
 import { useProfile } from "../hooks/useProfile"
@@ -41,6 +42,7 @@ export function ProfilePage() {
   }
 
   const roleName = profile.role?.name || "User"
+  const isActive = profile.active !== false
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-4 p-6">
@@ -66,7 +68,18 @@ export function ProfilePage() {
           ["Email (login)", profile.email],
           ["Phone", profile.phone],
           ["Company", profile.companyName],
-          ["Status", profile.active === false ? "Deactivated" : "Active"],
+          [
+            "Status",
+            <Badge
+              key="account-status"
+              className={isActive
+                ? "gap-[5px] border-[#bfe0cd] bg-brand-green-soft text-[#125e39]"
+                : "gap-[5px] border-[#f3c4b9] bg-brand-red-soft text-[#8e2b1f]"}
+            >
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+              {isActive ? "Active" : "Deactivated"}
+            </Badge>,
+          ],
         ]} />
       </section>
 

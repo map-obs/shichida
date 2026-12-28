@@ -4,9 +4,9 @@
 export type Period = "day" | "month" | "year"
 
 export const PERIOD_OPTIONS: { value: Period; label: string }[] = [
-  { value: "day", label: "Daily" },
-  { value: "month", label: "Monthly" },
-  { value: "year", label: "Yearly" },
+  { value: "day", label: "Day" },
+  { value: "month", label: "Month" },
+  { value: "year", label: "Year" },
 ]
 
 const MONTHS = [

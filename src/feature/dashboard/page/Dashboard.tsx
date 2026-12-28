@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { ChevronDown } from "lucide-react"
 import { toast } from "sonner"
 import { useSearchParams } from "@/lib/use-search-params"
 import { AppHeader } from "@/layout/AppHeader"
@@ -45,23 +46,29 @@ export default function Dashboard() {
         sub={`${label} · All branches · figures update as teachers and CS record their work`}
         actions={
           <>
-            <div className="flex items-center gap-1.5">
-              <select
-                aria-label="Period"
-                value={period}
-                onChange={(e) => applyPeriod(e.target.value, dateISO)}
-                className="h-8 rounded-md border border-input bg-background px-2 text-sm"
-              >
-                {PERIOD_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <select
+                  aria-label="Period"
+                  value={period}
+                  onChange={(event) => applyPeriod(event.target.value, dateISO)}
+                  className="h-8 w-[110px] cursor-pointer appearance-none rounded-[8px] border border-input bg-white pr-9 pl-[11px] text-sm"
+                >
+                  {PERIOD_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+                />
+              </div>
               <input
                 aria-label="Date in the period"
                 type="date"
                 value={dateISO}
-                onChange={(e) => e.target.value && applyPeriod(period, e.target.value)}
-                className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+                onChange={(event) => event.target.value && applyPeriod(period, event.target.value)}
+                className="h-8 w-[150px] cursor-pointer rounded-[8px] border border-input bg-white px-[11px] text-sm"
               />
             </div>
             <Btn onClick={() => toast.info("Export is not wired up yet")} sm>
@@ -70,44 +77,6 @@ export default function Dashboard() {
           </>
         }
       />
-
-      <div
-        key={`${period}:${dateISO}`}
-        className="hidden"
-      >
-        <div className="m-0">
-          <label className="mb-1.5 block text-[12.5px] font-semibold">
-            Period
-          </label>
-          <select
-            name="period"
-            defaultValue={period}
-            className="w-full rounded-lg border border-input bg-white px-3 py-2 text-sm"
-          >
-            {PERIOD_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="m-0">
-          <label className="mb-1.5 block text-[12.5px] font-semibold">
-            Date in the period
-          </label>
-          <input
-            name="date"
-            type="date"
-            defaultValue={dateISO}
-            className="w-full rounded-lg border border-input bg-white px-3 py-2 text-sm"
-          />
-        </div>
-        <Btn type="submit">Apply</Btn>
-        <span className="text-[12.5px] text-muted-foreground">
-          New inquiries, renewal rate, attendance and revenue follow the
-          period; the rest are as of today.
-        </span>
-      </div>
 
       <div className="mx-auto w-full max-w-[1440px] px-6 py-6">
       <div className="mb-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
