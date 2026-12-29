@@ -47,62 +47,62 @@ import {
 } from "../hooks/useUserGuide"
 
 const L = {
-  title: ["User guide", "á€¡á€žá€¯á€¶á€¸á€•á€¼á€¯á€žá€°á€œá€™á€ºá€¸á€Šá€½á€¾á€”á€º"],
+  title: ["User guide", "အသုံးပြုသူလမ်းညွှန်"],
   subtitle: [
-    "How to use the system in your role â€” with your own module access",
-    "á€žá€„á€·á€ºá€›á€¬á€‘á€°á€¸á€¡á€œá€­á€¯á€€á€º á€…á€”á€…á€ºá€¡á€žá€¯á€¶á€¸á€•á€¼á€¯á€”á€Šá€ºá€¸ â€” á€žá€„á€ºá module á€¡á€žá€¯á€¶á€¸á€•á€¼á€¯á€á€½á€„á€·á€ºá€™á€»á€¬á€¸á€”á€¾á€„á€·á€ºá€á€€á€½",
+    "How to use the system in your role — with your own module access",
+    "သင့်ရာထူးအလိုက် စနစ်အသုံးပြုနည်း — သင်၏ module အသုံးပြုခွင့်များနှင့်တကွ",
   ],
-  overview: ["Overview", "á€¡á€€á€»á€‰á€ºá€¸á€á€»á€¯á€•á€º"],
-  yourRole: ["Your role", "á€žá€„á€ºáá€›á€¬á€‘á€°á€¸"],
-  otherRoles: ["Other roles", "á€¡á€á€¼á€¬á€¸á€›á€¬á€‘á€°á€¸á€™á€»á€¬á€¸"],
-  day: ["Your day", "á€”á€±á€·á€…á€‰á€ºá€œá€¯á€•á€ºá€„á€”á€ºá€¸"],
-  guides: ["Step-by-step guides", "á€¡á€†á€„á€·á€ºá€†á€„á€·á€º á€œá€™á€ºá€¸á€Šá€½á€¾á€”á€º"],
-  modules: ["Modules and access", "Module á€™á€»á€¬á€¸ á€”á€¾á€„á€·á€º á€¡á€žá€¯á€¶á€¸á€•á€¼á€¯á€á€½á€„á€·á€º"],
+  overview: ["Overview", "အကျဉ်းချုပ်"],
+  yourRole: ["Your role", "သင့်လုပ်ပိုင်ခွင့်"],
+  otherRoles: ["Other roles", "အခြားရာထူးများ"],
+  day: ["Your day", "နေ့စဉ်လုပ်ငန်း"],
+  guides: ["Step-by-step guides", "အဆင့်ဆင့် လမ်းညွှန်"],
+  modules: ["Modules and access", "Module များ နှင့် အသုံးပြုခွင့်"],
   modulesMine: [
-    "What you can use â€” live from Roles & permissions",
-    "á€žá€„á€ºá€¡á€žá€¯á€¶á€¸á€•á€¼á€¯á€”á€­á€¯á€„á€ºá€žá€Šá€ºá€™á€»á€¬á€¸ â€” Roles & permissions á€™á€¾ á€œá€€á€ºá€›á€¾á€­á€¡á€á€­á€¯á€„á€ºá€¸",
+    "What you can use — live from Roles & permissions",
+    "သင်အသုံးပြုနိုင်သည်များ — Roles & permissions မှ လက်ရှိအတိုင်း",
   ],
   module: ["Module", "Module"],
-  where: ["Where", "á€”á€±á€›á€¬"],
-  access: ["Access", "á€¡á€žá€¯á€¶á€¸á€•á€¼á€¯á€á€½á€„á€·á€º"],
-  set: ["Permission set", "á€á€½á€„á€·á€ºá€•á€¼á€¯á€á€»á€€á€ºá€¡á€…á€¯"],
-  sees: ["Sees", "á€™á€¼á€„á€ºá€›á€žá€Šá€º"],
-  isNew: ["New", "á€¡á€žá€…á€º"],
+  where: ["Where", "နေရာ"],
+  access: ["Access", "အသုံးပြုခွင့်"],
+  set: ["Permission set", "ခွင့်ပြုချက်အစု"],
+  sees: ["Sees", "မြင်ရသည်"],
+  isNew: ["New", "အသစ်"],
   everyone: [
     "Dashboard, Notifications, Rules, User guide",
     "Dashboard, Notifications, Rules, User guide",
   ],
-  everyoneDesc: ["Everyone has these.", "á€œá€°á€á€­á€¯á€„á€ºá€¸ á€¡á€žá€¯á€¶á€¸á€•á€¼á€¯á€”á€­á€¯á€„á€ºá€žá€Šá€ºá‹"],
-  loading: ["Loading accessâ€¦", "á€¡á€žá€¯á€¶á€¸á€•á€¼á€¯á€á€½á€„á€·á€ºá€™á€»á€¬á€¸ á€–á€½á€„á€·á€ºá€”á€±á€žá€Šá€ºâ€¦"],
+  everyoneDesc: ["Everyone has these.", "လူတိုင်း ဝင်ရောက်ကြည့်ရှုနိုင်သည်"],
+  loading: ["Loading access...", "ဝင်ရောက်ခွင့် ရယူနေသည်..."],
   noAccess: [
     "No modules beyond the ones everyone has.",
-    "á€œá€°á€á€­á€¯á€„á€ºá€¸á€›á€žá€±á€¬ module á€™á€»á€¬á€¸á€™á€¾á€¡á€• á€™á€›á€¾á€­á€•á€«á‹",
+    "အများသုံး module များသာ အသုံးပြုခွင့်ရှိသည်",
   ],
   matrix: [
-    "Who can do what â€” all roles",
-    "á€™á€Šá€ºá€žá€° á€˜á€¬á€œá€¯á€•á€ºá€”á€­á€¯á€„á€ºá€žá€”á€Šá€ºá€¸ â€” á€›á€¬á€‘á€°á€¸á€¡á€¬á€¸á€œá€¯á€¶á€¸",
+    "Who can do what — all roles",
+    "လုပ်ပိုင်ခွင့်များ — အားလုံး လုပ်ဆောင်နိုင်ခွင့် ",
   ],
   matrixHint: [
     "Live permission matrix. Letters: View, Create, Edit, Approve.",
-    "á€œá€€á€ºá€›á€¾á€­ á€á€½á€„á€·á€ºá€•á€¼á€¯á€á€»á€€á€ºá€‡á€šá€¬á€¸ â€” á€…á€¬á€œá€¯á€¶á€¸á€™á€»á€¬á€¸á€™á€¾á€¬ View, Create, Edit, Approve á€–á€¼á€…á€ºá€žá€Šá€ºá‹",
+    "လက်ရှိ လုပ်ပိုင်ခွင့် ဇယား၊ စာများ  View, Create, Edit, Approve လုပ်ဆောင်နိုင်ပါသည်",
   ],
   signIn: [
     "Signing in and finding your way",
-    "á€¡á€€á€±á€¬á€„á€·á€ºá€á€„á€ºá€á€¼á€„á€ºá€¸ á€”á€¾á€„á€·á€º á€…á€”á€…á€ºá€¡á€á€½á€„á€ºá€¸ á€žá€½á€¬á€¸á€œá€¬á€á€¼á€„á€ºá€¸",
+    "အကောင့်ဝင်ရောက်ခြင်းနှင့် လမ်းညွှန်ချက်များ",
   ],
-  how: ["How access works", "á€¡á€žá€¯á€¶á€¸á€•á€¼á€¯á€á€½á€„á€·á€º á€…á€”á€…á€º"],
-  account: ["Your account", "á€žá€„á€ºá á€¡á€€á€±á€¬á€„á€·á€º"],
-  search: ["Search the guide", "á€œá€™á€ºá€¸á€Šá€½á€¾á€”á€ºá€á€½á€„á€º á€›á€¾á€¬á€›á€”á€º"],
-  contents: ["Contents", "á€™á€¬á€á€­á€€á€¬"],
+  how: ["How access works", "အသုံးပြုခွင့် လုပ်ဆောင်ပုံ"],
+  account: ["Your account", "သင့်အကောင့်"],
+  search: ["Search the guide", "လမ်းညွှန်တွင်ရှာရန်"],
+  contents: ["Contents", "မာတိကာ"],
   faq: [
     "FAQ and troubleshooting",
-    "á€™á€±á€¸á€œá€±á€·á€›á€¾á€­á€žá€±á€¬á€™á€±á€¸á€á€½á€”á€ºá€¸á€™á€»á€¬á€¸ á€”á€¾á€„á€·á€º á€•á€¼á€¿á€”á€¬á€–á€¼á€±á€›á€¾á€„á€ºá€¸á€á€¼á€„á€ºá€¸",
+    "မေးလေ့ရှိသောမေးခွန်းများ နှင့် ပြဿနာဖြေရှင်းခြင်း",
   ],
   noMatch: [
     "Nothing in this guide matches. Try a shorter word.",
-    "á€¤á€œá€™á€ºá€¸á€Šá€½á€¾á€”á€ºá€á€½á€„á€º á€€á€­á€¯á€€á€ºá€Šá€®á€žá€Šá€º á€™á€›á€¾á€­á€•á€«á‹ á€…á€€á€¬á€¸á€œá€¯á€¶á€¸á€á€­á€¯á€á€­á€¯ á€–á€¼á€„á€·á€º á€…á€™á€ºá€¸á€€á€¼á€Šá€·á€ºá€•á€«á‹",
+    "ဤလမ်းညွှန်တွင် ကိုက်ညီသည် မရှိပါ။ စကားလုံးတိုတို ဖြင့် စမ်းကြည့်ပါ။",
   ],
-  parentApp: ["Parent app (mobile)", "á€™á€­á€˜ app (á€–á€¯á€”á€ºá€¸)"],
+  parentApp: ["Parent app (mobile)", "မိဘ app (မိုဘိုင်း)"],
 } satisfies Record<string, Bi>
 
 const ACCOUNT_SHOT: Record<string, string> = {
@@ -266,7 +266,7 @@ export default function UserGuidePage() {
                                         file: accountShot,
                                         caption: [
                                           "My account",
-                                          "á€€á€»á€½á€”á€ºá€¯á€•á€ºá á€¡á€€á€±á€¬á€„á€·á€º",
+                                          "ကျွန်ုပ်၏ အကောင့်",
                                         ],
                                       },
                                     ],
@@ -443,13 +443,13 @@ function LangSwitch({
   return (
     <div
       role="group"
-      aria-label="Language / á€˜á€¬á€žá€¬á€…á€€á€¬á€¸"
+      aria-label="Language / ဘာသာစကား"
       className="inline-flex rounded-full border border-border bg-muted p-0.5"
     >
       {(
         [
           ["en", "English"],
-          ["my", "á€™á€¼á€”á€ºá€™á€¬"],
+          ["my", "မြန်မာ"],
         ] as const
       ).map(([l, label]) => (
         <button
@@ -747,6 +747,3 @@ function ModulesCard({
     </SectionCard>
   )
 }
-
-
-
