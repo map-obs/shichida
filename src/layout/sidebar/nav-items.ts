@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, Settings } from "lucide-react"
+﻿import { BookOpenText, LayoutDashboard, Users, Settings } from "lucide-react"
 
 export type NavChild = { label: string; path: string }
 export type NavItem = {
@@ -10,6 +10,7 @@ export type NavItem = {
 
 export const navItems: NavItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/" },
+  { label: "Rules & regulations", icon: BookOpenText, path: "/rules" },
   {
     label: "Administration",
     icon: Users,
@@ -24,7 +25,6 @@ export const navItems: NavItem[] = [
     label: "Settings",
     icon: Settings,
     children: [
-      { label: "SMTP", path: "/settings/smtp" },
       { label: "Terms & Conditions", path: "/settings/terms" },
       { label: "Privacy Policy", path: "/settings/privacy" },
     ],

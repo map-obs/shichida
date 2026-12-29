@@ -62,7 +62,9 @@ export function AppHeader({
     <header className="sticky top-0 z-40 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-4 md:px-6">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <h1 className="truncate text-lg font-bold text-foreground">{title}</h1>
+          <h1 className="truncate text-2xl font-semibold tracking-[-0.01em] text-foreground [font-family:var(--font-fredoka),Georgia,serif]">
+            {title}
+          </h1>
           {total !== undefined && total > 0 && (
             <span className="rounded-md bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-accent-foreground">
               {total}
@@ -79,7 +81,7 @@ export function AppHeader({
           )}
         </div>
         {(subtitle ?? sub) && (
-          <p className="max-w-3xl text-sm text-muted-foreground">{subtitle ?? sub}</p>
+          <p className="max-w-3xl text-[13.5px] text-muted-foreground">{subtitle ?? sub}</p>
         )}
       </div>
 

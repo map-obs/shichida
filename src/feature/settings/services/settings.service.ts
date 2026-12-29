@@ -1,4 +1,4 @@
-import { apiClient } from "@/api/client"
+﻿import { apiClient } from "@/api/client"
 import type { ApiResponse } from "@/api/types"
 
 const settingsEndpoint = "/settings"
@@ -36,33 +36,5 @@ export const updatePrivacyPolicy = async (
   const response = await apiClient.post<
     ApiResponse<{ privacyPolicy: string }>
   >(`${settingsEndpoint}/privacy-policy`, data)
-  return response.data
-}
-
-export type SmtpSettings = {
-  smtpHost: string
-  smtpPort: number
-  smtpSecure: boolean
-  smtpUsername: string
-  smtpPassword: string
-  smtpFromEmail: string
-  smtpFromName: string
-  smtpEnabled: boolean
-}
-
-export const getSmtp = async (): Promise<ApiResponse<SmtpSettings>> => {
-  const response = await apiClient.get<ApiResponse<SmtpSettings>>(
-    `${settingsEndpoint}/smtp`
-  )
-  return response.data
-}
-
-export const updateSmtp = async (
-  data: SmtpSettings
-): Promise<ApiResponse<SmtpSettings>> => {
-  const response = await apiClient.post<ApiResponse<SmtpSettings>>(
-    `${settingsEndpoint}/smtp`,
-    data
-  )
   return response.data
 }

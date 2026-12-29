@@ -128,7 +128,7 @@ export function Btn({
     <button
       type={type}
       onClick={onClick}
-      className={`${BTN_CLS} ${sm ? "px-2.5 py-1 text-[12.4px]" : ""}`}
+      className={`${BTN_CLS} ${sm ? "h-8 px-2.5 text-[12.4px]" : ""}`}
     >
       {children}
     </button>
@@ -146,7 +146,7 @@ export function BtnLink({
   return (
     <Link
       href={href}
-      className={`${BTN_CLS} px-2.5 py-1 text-[12.4px]`}
+      className={`${BTN_CLS} h-8 px-2.5 text-[12.4px]`}
     >
       {children}
     </Link>

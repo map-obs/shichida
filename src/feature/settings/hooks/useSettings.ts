@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+﻿import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import type { AxiosError } from "axios"
 import {
@@ -6,9 +6,6 @@ import {
   updateTermAndCondition,
   getPrivacyPolicy,
   updatePrivacyPolicy,
-  getSmtp,
-  updateSmtp,
-  type SmtpSettings,
 } from "../services/settings.service"
 import type { ApiResponse } from "@/api/types"
 
@@ -63,34 +60,6 @@ export const useUpdatePrivacyPolicy = () => {
     onError: (error) => {
       toast.error(
         error.response?.data?.message || "Failed to update Privacy Policy"
-      )
-    },
-  })
-}
-
-export const useGetSmtp = () => {
-  return useQuery({
-    queryKey: ["smtp"],
-    queryFn: getSmtp,
-  })
-}
-
-export const useUpdateSmtp = () => {
-  const queryClient = useQueryClient()
-
-  return useMutation<
-    ApiResponse<SmtpSettings>,
-    AxiosError<{ message: string }>,
-    SmtpSettings
-  >({
-    mutationFn: (data) => updateSmtp(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["smtp"] })
-      toast.success("SMTP settings updated")
-    },
-    onError: (error) => {
-      toast.error(
-        error.response?.data?.message || "Failed to update SMTP settings"
       )
     },
   })
