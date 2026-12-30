@@ -41,6 +41,7 @@ export const navItems: NavItem[] = [
     icon: Settings,
     children: [
       { label: "Business rules", path: "/settings/business-rules" },
+      { label: "Branches & rooms", path: "/settings/branches" },
       { label: "Terms & Conditions", path: "/settings/terms" },
       { label: "Privacy Policy", path: "/settings/privacy" },
     ],

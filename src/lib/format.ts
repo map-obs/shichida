@@ -3,8 +3,10 @@ const MONTHS = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ]
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+const DOW_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
 export const DOW_NAMES = DOW
+export const DOW_FULL_NAMES = DOW_FULL
 
 function parts(d: Date | string): Date {
   return typeof d === "string" ? new Date(d) : d
