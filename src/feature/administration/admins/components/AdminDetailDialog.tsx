@@ -18,15 +18,15 @@ type AdminDetailDialogProps = {
 const statusConfig: Record<string, { label: string; className: string }> = {
   active: {
     label: "Active",
-    className: "border border-green-500 text-green-600 bg-green-50",
+    className: "border border-brand-green text-brand-green bg-brand-green-soft",
   },
   suspended: {
     label: "Suspend",
-    className: "border border-yellow-500 text-yellow-600 bg-yellow-50",
+    className: "border border-brand-amber text-brand-amber bg-brand-amber-soft",
   },
   inactive: {
     label: "Inactive",
-    className: "border border-red-400 text-red-500 bg-red-50",
+    className: "border border-brand-red text-brand-red bg-brand-red-soft",
   },
 }
 

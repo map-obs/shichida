@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { BASE_URL } from "@/api/client"
 import { useProfile } from "../hooks/useProfile"
+import { fmtPhone } from "@/lib/phone"
 import { ChangePasswordCard } from "../components/ChangePasswordCard"
 
 function getInitials(name?: string | null) {
@@ -55,7 +56,7 @@ export function ProfilePage() {
           <div className="min-w-0">
             <div className="truncate text-lg font-bold text-foreground">{profile.fullName}</div>
             <div className="truncate text-sm text-muted-foreground">{profile.email}</div>
-            <div className="mt-1"><span className="inline-flex rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">{roleName}</span></div>
+            <div className="mt-1"><span className="inline-flex rounded-full bg-brand-blue-soft px-2 py-0.5 text-xs font-medium text-brand-blue">{roleName}</span></div>
           </div>
         </div>
       </section>
@@ -66,7 +67,7 @@ export function ProfilePage() {
           ["Full name", profile.fullName],
           ["Username", profile.username],
           ["Email (login)", profile.email],
-          ["Phone", profile.phone],
+          ["Phone", fmtPhone(profile.phone)],
           ["Company", profile.companyName],
           [
             "Status",

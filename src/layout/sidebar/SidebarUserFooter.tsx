@@ -1,5 +1,7 @@
+import { useState } from "react"
 import { LogOut } from "lucide-react"
 import Link from "next/link"
+import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { SidebarFooter, useSidebar } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useProfile } from "@/feature/profile/hooks/useProfile"
@@ -30,6 +32,13 @@ export function SidebarUserFooter() {
   const role = profile?.role?.name ?? ""
   const initials = getInitials(name)
   const imageUrl = getProfileImageUrl(profile?.profileImage ?? null)
+  const [confirmLogout, setConfirmLogout] = useState(false)
+
+  const handleLogout = () => {
+    localStorage.removeItem("accessToken")
+    localStorage.removeItem("refreshToken")
+    window.location.href = "/auth/login"
+  }
 
   return (
     <>
@@ -73,11 +82,9 @@ export function SidebarUserFooter() {
           {!isCollapsed && (
             <>
               <button
-                onClick={() => {
-                  localStorage.removeItem("accessToken")
-                  localStorage.removeItem("refreshToken")
-                  window.location.href = "/auth/login"
-                }}
+                onClick={() => setConfirmLogout(true)}
+                aria-label="Sign out"
+                title="Sign out"
                 className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
               >
                 <LogOut className="h-4 w-4" />
@@ -86,6 +93,15 @@ export function SidebarUserFooter() {
           )}
         </div>
       </SidebarFooter>
+      <ConfirmDialog
+        open={confirmLogout}
+        onOpenChange={setConfirmLogout}
+        title="Sign out?"
+        description="Are you sure want to logout?"
+        confirmLabel="Sign out"
+        variant="default"
+        onConfirm={handleLogout}
+      />
     </>
   )
 }

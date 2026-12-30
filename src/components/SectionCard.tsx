@@ -28,17 +28,17 @@ export function SectionCard({
 }) {
   const Icon = icon
   const accentCls: Record<Tone, string> = {
-    green: "border-l-emerald-500",
-    amber: "border-l-amber-500",
-    red: "border-l-red-500",
-    blue: "border-l-blue-500",
-    violet: "border-l-violet-500",
-    pink: "border-l-pink-500",
-    gold: "border-l-yellow-500",
-    coral: "border-l-orange-500",
-    orange: "border-l-orange-500",
-    slate: "border-l-slate-400",
-    sage: "border-l-emerald-500",
+    green: "border-l-brand-green",
+    amber: "border-l-brand-amber",
+    red: "border-l-brand-red",
+    blue: "border-l-brand-blue",
+    violet: "border-l-brand-violet",
+    pink: "border-l-brand-pink",
+    gold: "border-l-brand-gold",
+    coral: "border-l-brand-coral",
+    orange: "border-l-brand-orange",
+    slate: "border-l-brand-slate",
+    sage: "border-l-brand-green",
   }
   return (
     <section
@@ -68,5 +68,23 @@ export function SectionCard({
       )}
       <div className={cn(!flush && "p-4")}>{children}</div>
     </section>
+  )
+}
+
+/** Empty-state block. */
+export function EmptyState({
+  title,
+  children,
+}: {
+  title: string
+  children?: ReactNode
+}) {
+  return (
+    <div className="rounded-lg bg-muted/40 px-4 py-4 text-center">
+      <h4 className="text-sm font-medium text-muted-foreground">{title}</h4>
+      {children && (
+        <div className="mt-1 text-xs text-muted-foreground">{children}</div>
+      )}
+    </div>
   )
 }

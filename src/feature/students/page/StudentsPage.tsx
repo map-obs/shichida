@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useSearchParams } from "@/lib/use-search-params"
+import { fmtPhone } from "@/lib/phone"
 import { MOCK_STUDENTS } from "../mock-data"
 import type { Student, StudentStatus } from "../types"
 
@@ -104,7 +105,7 @@ export default function StudentsPage() {
     const enrollmentClass = student.enrollment?.class ?? student.class
     const classMatch = !classId || enrollmentClass?.id === classId
     const words = q.toLocaleLowerCase().split(/\s+/).filter(Boolean)
-    const haystack = [student.name, student.nickName, student.registrationNo, student.membershipId, student.parent?.phone].filter(Boolean).join(" ").toLocaleLowerCase()
+    const haystack = [student.name, student.nickName, student.registrationNo, student.membershipId, student.parent?.phone, student.parent?.phone ? fmtPhone(student.parent.phone) : null].filter(Boolean).join(" ").toLocaleLowerCase()
     const digits = haystack.replace(/\D/g, "")
     const searchMatch = words.every((word) => haystack.includes(word) || (/^\d+$/.test(word) && digits.includes(word)))
     return classMatch && searchMatch
@@ -173,7 +174,7 @@ export default function StudentsPage() {
               const used = enrollment?.package?.sessions ? <div className="flex items-center gap-2"><div className="h-1.5 w-14 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(enrollment.held ?? 0, enrollment.package.sessions) / enrollment.package.sessions * 100}%` }} /></div>{enrollment.held ?? 0}/{enrollment.package.sessions}</div> : display(student.classesUsed)
               if (!allColumns) return <TableRow key={student.id}>
                 <TableCell><div className="font-semibold">{student.name}{student.nickName ? ` (${student.nickName})` : ""}</div><div className="text-xs text-muted-foreground">{[student.registrationNo, student.branch?.short, ageLabel(student.dob)].filter(Boolean).join(" · ")}</div></TableCell>
-                <TableCell>{student.parent?.fatherName ?? student.parent?.motherName ?? student.parent?.name ?? dash}{student.parent?.phone && <div className="text-xs text-muted-foreground">{student.parent.phone}</div>}</TableCell>
+                <TableCell>{student.parent?.fatherName ?? student.parent?.motherName ?? student.parent?.name ?? dash}{student.parent?.phone && <div className="text-xs text-muted-foreground">{fmtPhone(student.parent.phone)}</div>}</TableCell>
                 <TableCell>{classCell}</TableCell><TableCell>{used}</TableCell><TableCell>{statusBadge}</TableCell>
               </TableRow>
               return <TableRow key={student.id}>
@@ -181,7 +182,7 @@ export default function StudentsPage() {
                 <TableCell className="font-semibold">{student.name}{student.nickName ? ` (${student.nickName})` : ""}<div className="text-xs font-normal text-muted-foreground">{display(student.branch?.short ?? student.branch?.name)}</div></TableCell>
                 <TableCell>{display(student.gender)}</TableCell><TableCell>{dateLabel(student.dob)}<div className="text-xs text-muted-foreground">{ageLabel(student.dob)}</div></TableCell>
                 <TableCell>{display(student.parent?.fatherName)}<div className="text-xs text-muted-foreground">{display(student.parent?.motherName ?? student.parent?.name)}</div></TableCell>
-                {showContact && <TableCell className="text-muted-foreground">{display(student.parent?.phone)}</TableCell>}
+                {showContact && <TableCell className="text-muted-foreground">{display(fmtPhone(student.parent?.phone) || null)}</TableCell>}
                 <TableCell className="text-muted-foreground">{display(student.parent?.town)}</TableCell><TableCell className="text-muted-foreground">{dateLabel(student.joinedAt)}</TableCell>
                 <TableCell>{classCell}</TableCell><TableCell className="text-muted-foreground">{display(enrollment?.package?.name ?? student.package?.name)}</TableCell><TableCell>{used}</TableCell>
                 <TableCell>{student.daResults?.length ? <span className="text-xs text-muted-foreground">{student.daResults.slice(0, 3).join(" · ")}</span> : <StatusBadge text="Pending" style="amber" />}</TableCell>

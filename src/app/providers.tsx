@@ -15,7 +15,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ThemeProvider>
         <TooltipProvider>
           <ErrorBoundary>{children}</ErrorBoundary>
-          <Toaster position="top-right" />
+          <Toaster position="top-center" />
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
