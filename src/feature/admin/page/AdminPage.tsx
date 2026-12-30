@@ -1,242 +1,151 @@
-import { useState } from "react"
+"use client"
+
+import { useMemo, useState } from "react"
 import { Search } from "lucide-react"
-import { Input } from "@/components/ui/input"
 import { AppHeader } from "@/layout/AppHeader"
 import { PageBody } from "@/components/PageBody"
-import { QueryState } from "@/components/QueryState"
 import { SectionCard } from "@/components/SectionCard"
 import { StatusBadge } from "@/components/StatusBadge"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { useAdminPage } from "../hooks/useAdmin"
-import { SettingEditButton } from "../components/SettingEditModal"
-import { TierEditButton } from "../components/TierEditModal"
-import type { Setting } from "../types"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Button } from "@/components/ui/button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { JOB_TITLE_LABEL } from "../labels"
+import { MOCK_BUSINESS_RULES, MOCK_ROYAL_TIERS } from "../mock-data"
+import type { Setting, Tier } from "../types"
 
-/** A setting's value as readable text — lists and nested objects included, never "[object Object]". */
-function settingText(v: unknown): string {
-  if (v === null || v === undefined) return "—"
-  if (Array.isArray(v))
-    return v
-      .map((x) =>
-        typeof x === "object" && x !== null
-          ? `(${settingText(x)})`
-          : settingText(x)
-      )
-      .join(", ")
-  if (typeof v === "object")
-    return Object.entries(v as Record<string, unknown>)
-      .map(([k, x]) => `${k}: ${settingText(x)}`)
-      .join(" · ")
-  if (typeof v === "boolean") return v ? "Yes" : "No"
-  return String(v)
+function settingText(value: unknown): string {
+  if (value === null || value === undefined) return "—"
+  if (Array.isArray(value)) return value.map((item) => typeof item === "object" && item !== null ? `(${settingText(item)})` : settingText(item)).join(", ")
+  if (typeof value === "object") return Object.entries(value as Record<string, unknown>).map(([key, item]) => `${key}: ${settingText(item)}`).join(" · ")
+  if (typeof value === "boolean") return value ? "Yes" : "No"
+  return String(value)
 }
 
-function RuleName({ s }: { s: Setting }) {
-  return (
-    <>
-      <span className="font-medium">{s.label}</span>
-      {s.help && (
-        <div className="text-xs whitespace-normal text-muted-foreground">
-          {s.help}
-        </div>
-      )}
-    </>
-  )
+function RuleName({ setting }: { setting: Setting }) {
+  return <><span className="font-medium">{setting.label}</span>{setting.help && <div className="text-xs whitespace-normal text-muted-foreground">{setting.help}</div>}</>
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
-
-/** Topics for the business rules, so a setting is found by what it is about. */
-const TOPICS: [title: string, test: RegExp][] = [
-  [
-    "Leave, On hold and package expiry",
-    /^(leave|block|hold|longBlock|makeupAfter|special|validMonths|expiryNotice|closureEnd)/,
-  ],
-  [
-    "Classes and attendance",
-    /^(attendanceCodes|class|operatingDays|sessionsPerSection|lessonAdvance|programEnd|schoolChange)/,
-  ],
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`
+const TOPICS: [string, RegExp][] = [
+  ["Leave, On hold and package expiry", /^(leave|block|hold|longBlock|makeupAfter|special|validMonths|expiryNotice|closureEnd)/],
+  ["Classes and attendance", /^(attendanceCodes|class|operatingDays|sessionsPerSection|lessonAdvance|programEnd|schoolChange)/],
   ["Trials and new families", /^(trial|reserveHold)/],
-  [
-    "Fees, payments and renewal",
-    /^(fee|payment|refund|registration|notContinue|renewal|retention|ruleChange)/,
-  ],
-  [
-    "DA tests and progress reports",
-    /^(da|discussion|progress|hiTaught|aiSummary|parentMeeting|certificate)/,
-  ],
+  ["Fees, payments and renewal", /^(fee|payment|refund|registration|notContinue|renewal|retention|ruleChange)/],
+  ["DA tests and progress reports", /^(da|discussion|progress|hiTaught|aiSummary|parentMeeting|certificate)/],
   ["Awards and Royal Club", /^(award|attendancePrize|guardian|royal|tier)/],
   ["Teachers", /^(instructor|observation|teachers)/],
   ["Sales", /^sales/],
 ]
-const topicOf = (key: string) =>
-  TOPICS.find(([, t]) => t.test(key))?.[0] ?? "Other"
+const topicOf = (key: string) => TOPICS.find(([, pattern]) => pattern.test(key))?.[0] ?? "Other"
 
-function SettingRow({ s }: { s: Setting }) {
-  return (
-    <TableRow>
-      <TableCell className="max-w-md">
-        <RuleName s={s} />
-      </TableCell>
-      <TableCell className="max-w-xs font-medium whitespace-normal">
-        {s.key === "specialDecideRoles" && Array.isArray(s.value)
-          ? s.value.map((r) => JOB_TITLE_LABEL[String(r)] ?? r).join(", ")
-          : settingText(s.value)}
-      </TableCell>
-      <TableCell>
-        <SettingEditButton
-          settingKey={s.key}
-          label={s.label}
-          value={s.value as string | number | boolean | Record<string, unknown>}
-          help={s.help}
-        />
-      </TableCell>
-    </TableRow>
-  )
+function MockSettingEdit({ setting, onSave }: { setting: Setting; onSave: (key: string, value: Setting["value"]) => void }) {
+  const [open, setOpen] = useState(false)
+  const [draft, setDraft] = useState("")
+  const [error, setError] = useState("")
+  const value = setting.value
+  const isObject = typeof value === "object" && value !== null
+  const isBoolean = typeof value === "boolean"
+  const isNumber = typeof value === "number"
+  const openEditor = () => {
+    setDraft(isObject ? JSON.stringify(value, null, 2) : String(value))
+    setError("")
+    setOpen(true)
+  }
+  const save = () => {
+    try {
+      const next = isObject ? JSON.parse(draft) : isBoolean ? draft === "true" : isNumber ? Number(draft) : draft
+      if (isNumber && !Number.isFinite(next)) throw new Error("Enter a valid number.")
+      onSave(setting.key, next as Setting["value"])
+      setOpen(false)
+    } catch {
+      setError(isObject ? "Enter valid JSON." : "Enter a valid value.")
+    }
+  }
+  return <>
+    <Button variant="outline" size="sm" onClick={openEditor}>Edit</Button>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent>
+        <DialogHeader><DialogTitle>Edit rule</DialogTitle><DialogDescription>{setting.label}</DialogDescription></DialogHeader>
+        <div className="space-y-2">
+          <label className="text-sm font-medium">{Array.isArray(value) && setting.key === "specialDecideRoles" ? "Roles" : isObject ? "Value (JSON)" : isNumber ? "Value (number)" : "Value"}</label>
+          {isObject ? <Textarea rows={6} className="font-mono" value={draft} onChange={(event) => setDraft(event.target.value)} /> : isBoolean ? <Select value={draft} onValueChange={setDraft}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="true">Yes</SelectItem><SelectItem value="false">No</SelectItem></SelectContent></Select> : <Input type={isNumber ? "number" : "text"} value={draft} onChange={(event) => setDraft(event.target.value)} />}
+          {setting.help && <p className="rounded-md bg-muted/50 px-3 py-2 text-xs text-muted-foreground">{setting.help}</p>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
+        </div>
+        <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={save}>Save rule</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </>
 }
 
-function BusinessRules({ settings }: { settings: Setting[] }) {
-  const [search, setSearch] = useState("")
-  const q = search.trim().toLowerCase()
-  const shown = settings.filter(
-    (s) =>
-      !q ||
-      s.label.toLowerCase().includes(q) ||
-      (s.help ?? "").toLowerCase().includes(q)
-  )
-  const groups = [...TOPICS.map(([t]) => t), "Other"]
-    .map((t) => ({ title: t, rows: shown.filter((s) => topicOf(s.key) === t) }))
-    .filter((g) => g.rows.length)
-  return (
-    <>
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative w-full max-w-sm">
-          <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Find a rule, e.g. notice, On hold, fee"
-            className="pl-8"
-          />
+function SettingRow({ setting, onSave }: { setting: Setting; onSave: (key: string, value: Setting["value"]) => void }) {
+  const value = setting.key === "specialDecideRoles" && Array.isArray(setting.value)
+    ? setting.value.map((role) => JOB_TITLE_LABEL[String(role)] ?? String(role)).join(", ")
+    : settingText(setting.value)
+  return <TableRow><TableCell className="max-w-md"><RuleName setting={setting} /></TableCell><TableCell className="max-w-xs font-medium whitespace-normal">{value}</TableCell><TableCell className="w-0 text-right whitespace-nowrap"><MockSettingEdit setting={setting} onSave={onSave} /></TableCell></TableRow>
+}
+
+function MockTierEdit({ tier, onSave }: { tier: Tier; onSave: (next: Tier) => void }) {
+  const [open, setOpen] = useState(false)
+  const [draft, setDraft] = useState(tier)
+  const [benefits, setBenefits] = useState("")
+  const openEditor = () => {
+    setDraft(tier)
+    setBenefits(Array.isArray(tier.benefits) ? tier.benefits.map(String).join("\n") : "")
+    setOpen(true)
+  }
+  const setNumber = (key: "min" | "months" | "minReferrals" | "minSocialPosts" | "discountPct", value: string) => setDraft((current) => ({ ...current, [key]: Number(value) }))
+  const fields: { key: "min" | "months" | "minReferrals" | "minSocialPosts" | "discountPct"; label: string }[] = [
+    { key: "min", label: "Point threshold" }, { key: "months", label: "Months attended" }, { key: "minReferrals", label: "Referrals needed" }, { key: "minSocialPosts", label: "Social posts needed" }, { key: "discountPct", label: "Next-payment discount %" },
+  ]
+  return <>
+    <Button variant="outline" size="sm" onClick={openEditor}>Edit</Button>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader><DialogTitle>Edit {tier.name} tier</DialogTitle><DialogDescription>Mock changes are kept in this page until it is refreshed.</DialogDescription></DialogHeader>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {fields.map((field) => <label key={field.key} className="grid gap-1.5 text-sm font-medium">{field.label}<Input type="number" min="0" value={draft[field.key]} onChange={(event) => setNumber(field.key, event.target.value)} /></label>)}
+          <label className="grid gap-1.5 text-sm font-medium">Discount wording<Input value={draft.discount} onChange={(event) => setDraft((current) => ({ ...current, discount: event.target.value }))} /></label>
         </div>
-      </div>
-      {groups.length === 0 && (
-        <p className="text-sm text-muted-foreground">No rule matches.</p>
-      )}
-      {groups.map((g) => (
-        <SectionCard
-          key={g.title}
-          title={g.title}
-          hint={plural(g.rows.length, "rule")}
-          flush
-        >
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Rule</TableHead>
-                  <TableHead>Current value</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {g.rows.map((s) => (
-                  <SettingRow key={s.key} s={s} />
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </SectionCard>
-      ))}
-    </>
-  )
+        <label className="grid gap-1.5 text-sm font-medium">Benefits (one per line)<Textarea className="min-h-24" value={benefits} onChange={(event) => setBenefits(event.target.value)} /></label>
+        <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={() => { onSave({ ...draft, benefits: benefits.split("\n").map((benefit) => benefit.trim()).filter(Boolean) }); setOpen(false) }}>Save tier</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </>
+}
+
+function BusinessRules({ settings, onSave }: { settings: Setting[]; onSave: (key: string, value: Setting["value"]) => void }) {
+  const [search, setSearch] = useState("")
+  const shown = settings.filter((setting) => {
+    const query = search.trim().toLocaleLowerCase()
+    return !query || setting.label.toLocaleLowerCase().includes(query) || (setting.help ?? "").toLocaleLowerCase().includes(query)
+  })
+  const groups = [...TOPICS.map(([title]) => title), "Other"].map((title) => ({ title, rows: shown.filter((setting) => topicOf(setting.key) === title) })).filter((group) => group.rows.length)
+  return <>
+    <div className="relative w-full max-w-sm"><Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Find a rule, e.g. notice, On hold, fee" className="pl-8" aria-label="Find a business rule" /></div>
+    {groups.length === 0 && <p className="text-sm text-muted-foreground">No rule matches.</p>}
+    {groups.map((group) => <SectionCard key={group.title} title={group.title} hint={plural(group.rows.length, "rule")} flush><div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Rule</TableHead><TableHead>Current value</TableHead><TableHead className="w-0 text-right" /></TableRow></TableHeader><TableBody>{group.rows.map((setting) => <SettingRow key={setting.key} setting={setting} onSave={onSave} />)}</TableBody></Table></div></SectionCard>)}
+  </>
 }
 
 export default function AdminPage() {
-  const q = useAdminPage()
-  return (
-    <>
-      <AppHeader
-        title="Business rules"
-        subtitle="Every rule head office can change, grouped by topic."
-      />
-      <PageBody>
-        <QueryState query={q}>
-          {({ settings, tiers }) => {
-            return (
-              <>
-                <BusinessRules settings={settings} />
-                <SectionCard title="Royal Club loyalty tiers" flush>
-                  <div className="overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Tier</TableHead>
-                          <TableHead>Requires</TableHead>
-                          <TableHead>Discount</TableHead>
-                          <TableHead>Benefits</TableHead>
-                          <TableHead />
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {tiers.map((t) => {
-                          const benefits = Array.isArray(t.benefits)
-                            ? (t.benefits as string[])
-                            : []
-                          return (
-                            <TableRow key={t.name} data-row-id={t.name}>
-                              <TableCell>
-                                <StatusBadge text={t.name} />
-                              </TableCell>
-                              <TableCell className="text-muted-foreground">
-                                {t.min} points · {t.months} months
-                                {t.minReferrals
-                                  ? ` · ${t.minReferrals} referrals`
-                                  : ""}
-                                {t.minSocialPosts
-                                  ? ` · ${t.minSocialPosts} social posts`
-                                  : ""}
-                              </TableCell>
-                              <TableCell className="font-medium">
-                                {t.discountPct
-                                  ? `${t.discountPct}%`
-                                  : t.discount}
-                              </TableCell>
-                              <TableCell className="max-w-xs whitespace-normal text-muted-foreground">
-                                {benefits.join(", ") || "—"}
-                              </TableCell>
-                              <TableCell>
-                                <TierEditButton
-                                  name={t.name}
-                                  min={t.min}
-                                  months={t.months}
-                                  minReferrals={t.minReferrals}
-                                  minSocialPosts={t.minSocialPosts}
-                                  discountPct={t.discountPct}
-                                  discount={t.discount}
-                                  benefits={benefits}
-                                />
-                              </TableCell>
-                            </TableRow>
-                          )
-                        })}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </SectionCard>
-              </>
-            )
-          }}
-        </QueryState>
-      </PageBody>
-    </>
-  )
+  const [settings, setSettings] = useState(MOCK_BUSINESS_RULES)
+  const [tiers, setTiers] = useState(MOCK_ROYAL_TIERS)
+  const saveSetting = (key: string, value: Setting["value"]) => setSettings((current) => current.map((setting) => setting.key === key ? { ...setting, value } : setting))
+  return <>
+    <AppHeader title="Business rules" subtitle="Every rule head office can change, grouped by topic." />
+    <PageBody>
+      <BusinessRules settings={settings} onSave={saveSetting} />
+      <SectionCard title="Royal Club loyalty tiers" flush><div className="overflow-x-auto"><Table>
+        <TableHeader><TableRow><TableHead>Tier</TableHead><TableHead>Requires</TableHead><TableHead>Discount</TableHead><TableHead>Benefits</TableHead><TableHead className="w-0 text-right" /></TableRow></TableHeader>
+        <TableBody>{tiers.map((tier) => {
+          const benefits = Array.isArray(tier.benefits) ? tier.benefits.map(String) : []
+          return <TableRow key={tier.name}><TableCell><StatusBadge text={tier.name} /></TableCell><TableCell className="text-muted-foreground">{tier.min} points · {tier.months} months{tier.minReferrals ? ` · ${tier.minReferrals} referrals` : ""}{tier.minSocialPosts ? ` · ${tier.minSocialPosts} social posts` : ""}</TableCell><TableCell className="font-medium">{tier.discountPct ? `${tier.discountPct}%` : tier.discount}</TableCell><TableCell className="max-w-xs whitespace-normal text-muted-foreground">{benefits.join(", ") || "—"}</TableCell><TableCell className="w-0 text-right whitespace-nowrap"><MockTierEdit tier={tier} onSave={(updated) => setTiers((current) => current.map((item) => item.name === updated.name ? updated : item))} /></TableCell></TableRow>
+        })}</TableBody>
+      </Table></div></SectionCard>
+    </PageBody>
+  </>
 }
