@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
-import Link from "next/link"
-import { BookOpen, ChevronDown } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -43,7 +42,6 @@ type AppHeaderProps = {
   title: string
   subtitle?: ReactNode
   sub?: ReactNode
-  showHowTo?: boolean
   actions?: ReactNode
   action?: HeaderAction
   total?: number
@@ -53,7 +51,6 @@ export function AppHeader({
   title,
   subtitle,
   sub,
-  showHowTo = true,
   actions,
   action,
   total,
@@ -69,15 +66,6 @@ export function AppHeader({
             <span className="rounded-md bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-accent-foreground">
               {total}
             </span>
-          )}
-          {showHowTo && (
-            <Link
-              href="/guide"
-              className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <BookOpen className="size-3.5" />
-              How to
-            </Link>
           )}
         </div>
         {(subtitle ?? sub) && (

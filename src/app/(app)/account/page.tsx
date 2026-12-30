@@ -6,7 +6,6 @@ export default function AccountPage() {
     <>
       <AppHeader
         title="My account"
-        showHowTo={false}
         subtitle="Your details as the company has them. You can change your own password below."
       />
       <ProfilePage />
