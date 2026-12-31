@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ChevronDown, ChevronUp } from "lucide-react"
+import { useState, useMemo } from "react"
+import { ChevronDown, ChevronRight, ChevronUp } from "lucide-react"
+import { Popover as PopoverPrimitive } from "radix-ui"
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -10,7 +12,13 @@ import {
   SidebarMenuSub,
   SidebarMenuSubItem,
   SidebarMenuSubButton,
+  useSidebar,
 } from "@/components/ui/sidebar"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import {
   Collapsible,
   CollapsibleContent,
@@ -18,7 +26,9 @@ import {
 } from "@/components/ui/collapsible"
 import { cn } from "@/lib/utils"
 import { navItems, type NavItem } from "./nav-items"
-import { useState, useMemo } from "react"
+
+const ACTIVE_CLS =
+  "!bg-primary font-semibold !text-gray-900 !shadow-[0_6px_16px_rgba(249,166,25,0.25)] hover:!shadow-[0_10px_22px_rgba(249,166,25,0.32)]"
 
 function isSectionActive(item: NavItem, pathname: string) {
   return item.path
@@ -28,6 +38,8 @@ function isSectionActive(item: NavItem, pathname: string) {
 
 export function SidebarNav({ search = "" }: { search?: string }) {
   const pathname = usePathname()
+  const { state } = useSidebar()
+  const collapsed = state === "collapsed"
 
   const [openSections, setOpenSections] = useState<string[]>(() =>
     navItems
@@ -66,11 +78,57 @@ export function SidebarNav({ search = "" }: { search?: string }) {
           {filteredItems.map((item) => {
             const Icon = item.icon
             const active = isSectionActive(item, pathname)
-            const isOpen = search.trim()
-              ? true
-              : openSections.includes(item.label)
+
+            if (item.children && collapsed) {
+              return (
+                <SidebarMenuItem key={item.label}>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <SidebarMenuButton
+                        tooltip={item.label}
+                        className={cn("py-5", active && ACTIVE_CLS)}
+                      >
+                        <Icon />
+                        <span>{item.label}</span>
+                        <ChevronRight className="ml-auto h-4 w-4" />
+                      </SidebarMenuButton>
+                    </PopoverTrigger>
+                    <PopoverContent
+                      side="right"
+                      align="start"
+                      sideOffset={8}
+                      className="w-52 gap-0 p-1.5"
+                    >
+                      <div className="px-3 pt-1.5 pb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                        {item.label}
+                      </div>
+                      <div className="mx-1 mb-1 border-t border-border" />
+                      {item.children.map((child) => {
+                        const childActive = pathname === child.path
+                        return (
+                          <PopoverPrimitive.Close key={child.path} asChild>
+                            <Link
+                              href={child.path}
+                              className={cn(
+                                "flex items-center rounded-md px-3 py-2 text-sm text-foreground transition-colors hover:bg-muted",
+                                childActive && ACTIVE_CLS
+                              )}
+                            >
+                              <span className="truncate">{child.label}</span>
+                            </Link>
+                          </PopoverPrimitive.Close>
+                        )
+                      })}
+                    </PopoverContent>
+                  </Popover>
+                </SidebarMenuItem>
+              )
+            }
 
             if (item.children) {
+              const isOpen = search.trim()
+                ? true
+                : openSections.includes(item.label)
               return (
                 <SidebarMenuItem key={item.label}>
                   <Collapsible
@@ -105,8 +163,7 @@ export function SidebarNav({ search = "" }: { search?: string }) {
                               isActive={pathname === child.path}
                               className={cn(
                                 "py-4",
-                                pathname === child.path &&
-                                  "!bg-primary font-semibold !text-primary-foreground"
+                                pathname === child.path && ACTIVE_CLS
                               )}
                             >
                               <Link
@@ -131,11 +188,7 @@ export function SidebarNav({ search = "" }: { search?: string }) {
                   asChild
                   isActive={active}
                   tooltip={item.label}
-                  className={cn(
-                    "py-5",
-                    active &&
-                      "!bg-primary font-semibold !text-primary-foreground hover:!bg-primary/90"
-                  )}
+                  className={cn("py-5", active && ACTIVE_CLS)}
                 >
                   <Link href={item.path!} className="block w-full">
                     <Icon />

@@ -105,7 +105,7 @@ export const LoginForm = () => {
         <div className="flex justify-end">
           <Button
             type="submit"
-            className="mt-0.5 min-h-12 w-full justify-center rounded-xl px-5 text-[15px] font-semibold shadow-[0_6px_16px_rgba(234,88,12,0.22)] transition-all hover:-translate-y-px hover:shadow-[0_10px_22px_rgba(234,88,12,0.28)]"
+            className="mt-0.5 min-h-12 w-full justify-center px-5 text-[15px]"
             disabled={isPending}
           >
             {isPending ? (

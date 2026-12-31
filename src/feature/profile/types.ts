@@ -1,5 +1,10 @@
 import { z } from "zod"
-import type { Role } from "@/feature/administration/roles/types"
+
+export interface ProfileRole {
+  id: string
+  name: string
+  rolePermissions?: any[]
+}
 
 export interface Profile {
   id: string
@@ -7,7 +12,7 @@ export interface Profile {
   fullName: string
   phone: string
   roleId: string
-  role: Role
+  role: ProfileRole
   dateOfBirth: string
   gender: "male" | "female"
   profileImage: string | null

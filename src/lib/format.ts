@@ -37,3 +37,30 @@ export function fmtShort(d: Date | string | null | undefined): string {
 export function nameWithNick(name: string, nickName?: string | null): string {
   return nickName ? `${name} @ ${nickName}` : name
 }
+
+const YANGON_TZ = "Asia/Yangon"
+
+function yangonParts(dt: Date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: YANGON_TZ,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(dt)
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
+  const hour = get("hour") === "24" ? "00" : get("hour")
+  return { day: get("day"), month: get("month"), year: get("year"), hour, minute: get("minute") }
+}
+
+/** A genuine instant, shown as Asia/Yangon date + time — "10 Jun 2024 · 14:30". For activity
+ *  logs, notifications, submitted/decided timestamps — anything where the time-of-day matters. */
+export function fmtDateTime(d: Date | string | null | undefined): string {
+  if (!d) return "—"
+  const dt = typeof d === "string" ? new Date(d) : d
+  if (Number.isNaN(dt.getTime())) return String(d)
+  const p = yangonParts(dt)
+  return `${p.day} ${p.month} ${p.year} · ${p.hour}:${p.minute}`
+}
